@@ -25,8 +25,11 @@ class BagOfWordsEmbedder:
     def __init__(self, vector_dimension: int = 64):
         self.vector_dimension = vector_dimension
 
-    def embed_texts(self, texts: list[str]) -> list[list[float]]:
-        return [self._embed_single_text(text) for text in texts]
+    def embed_documents(self, document_texts: list[str]) -> list[list[float]]:
+        return [self._embed_single_text(text) for text in document_texts]
+
+    def embed_query(self, query_text: str) -> list[float]:
+        return self._embed_single_text(query_text)
 
     def _embed_single_text(self, text: str) -> list[float]:
         vector = [0.0] * self.vector_dimension

@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 .env
 .env.*
+!.env.example
 logs/
 data/vector_store/
 data/raw/*

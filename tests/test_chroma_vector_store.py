@@ -31,8 +31,8 @@ def test_search_returns_most_similar_chunk_with_metadata(isolated_vector_store):
         build_chunk(0, "cataract surgery waiting period is two years"),
         build_chunk(1, "motor insurance covers third party liability"),
     ]
-    isolated_vector_store.upsert_chunks(stored_chunks, embedder.embed_texts([chunk.text for chunk in stored_chunks]))
-    search_results = isolated_vector_store.search(embedder.embed_texts(["cataract waiting period"])[0], top_k=1)
+    isolated_vector_store.upsert_chunks(stored_chunks, embedder.embed_documents([chunk.text for chunk in stored_chunks]))
+    search_results = isolated_vector_store.search(embedder.embed_documents(["cataract waiting period"])[0], top_k=1)
     assert len(search_results) == 1
     assert search_results[0].chunk_id == "policy.pdf::0"
     assert search_results[0].start_page_number == 1
@@ -47,14 +47,14 @@ def test_search_on_empty_store_returns_no_results(isolated_vector_store):
 def test_search_caps_top_k_at_stored_count(isolated_vector_store):
     embedder = BagOfWordsEmbedder()
     stored_chunks = [build_chunk(0, "only one chunk here")]
-    isolated_vector_store.upsert_chunks(stored_chunks, embedder.embed_texts([stored_chunks[0].text]))
-    assert len(isolated_vector_store.search(embedder.embed_texts(["chunk"])[0], top_k=10)) == 1
+    isolated_vector_store.upsert_chunks(stored_chunks, embedder.embed_documents([stored_chunks[0].text]))
+    assert len(isolated_vector_store.search(embedder.embed_documents(["chunk"])[0], top_k=10)) == 1
 
 
 def test_upsert_is_idempotent_for_same_chunk_ids(isolated_vector_store):
     embedder = BagOfWordsEmbedder()
     stored_chunks = [build_chunk(0, "same text")]
-    stored_embeddings = embedder.embed_texts(["same text"])
+    stored_embeddings = embedder.embed_documents(["same text"])
     isolated_vector_store.upsert_chunks(stored_chunks, stored_embeddings)
     isolated_vector_store.upsert_chunks(stored_chunks, stored_embeddings)
     assert isolated_vector_store.count_chunks() == 1
@@ -63,7 +63,7 @@ def test_upsert_is_idempotent_for_same_chunk_ids(isolated_vector_store):
 def test_delete_chunks_for_source_removes_only_that_file(isolated_vector_store):
     embedder = BagOfWordsEmbedder()
     stored_chunks = [build_chunk(0, "alpha text", "a.pdf"), build_chunk(0, "beta text", "b.pdf")]
-    isolated_vector_store.upsert_chunks(stored_chunks, embedder.embed_texts([chunk.text for chunk in stored_chunks]))
+    isolated_vector_store.upsert_chunks(stored_chunks, embedder.embed_documents([chunk.text for chunk in stored_chunks]))
     isolated_vector_store.delete_chunks_for_source("a.pdf")
     assert isolated_vector_store.count_chunks() == 1
 

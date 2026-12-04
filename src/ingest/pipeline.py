@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from src.ingest.chunker import TextChunk, chunk_document_pages
-from src.ingest.embedder import Embedder, EmbeddingError, embed_texts_in_batches
+from src.ingest.embedder import Embedder, EmbeddingError, embed_documents_in_batches
 from src.ingest.pdf_parser import PdfParsingError, discover_pdf_files, parse_pdf_pages
 from src.ingest.tokenizer import Tokenizer
 from src.storage.vector_store import VectorStore, VectorStoreError
@@ -23,7 +23,7 @@ class IngestionReport:
 def store_document_chunks(
     document_chunks: list[TextChunk], source_file_name: str, embedder: Embedder, vector_store: VectorStore
 ) -> None:
-    chunk_embeddings = embed_texts_in_batches(embedder, [chunk.text for chunk in document_chunks])
+    chunk_embeddings = embed_documents_in_batches(embedder, [chunk.text for chunk in document_chunks])
     vector_store.delete_chunks_for_source(source_file_name)
     vector_store.upsert_chunks(document_chunks, chunk_embeddings)
 

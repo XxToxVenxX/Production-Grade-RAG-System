@@ -51,8 +51,8 @@ class VectorRetriever:
         cleaned_question = validate_question_and_top_k(question, top_k)
         retrieval_start_time = time.perf_counter()
         try:
-            question_embedding = self._embedder.embed_texts([cleaned_question])[0]
-        except (EmbeddingError, IndexError) as embedding_error:
+            question_embedding = self._embedder.embed_query(cleaned_question)
+        except EmbeddingError as embedding_error:
             raise RetrievalError(f"Could not embed question: {embedding_error}") from embedding_error
         retrieved_chunks = self._vector_store.search(question_embedding, top_k)
         latency_in_milliseconds = (time.perf_counter() - retrieval_start_time) * 1000

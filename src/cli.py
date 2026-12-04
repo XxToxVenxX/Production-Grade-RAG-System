@@ -4,7 +4,8 @@ import sys
 from pathlib import Path
 
 from config.settings import DEFAULT_TOP_K, RAW_DOCUMENTS_DIRECTORY, VECTOR_STORE_PERSIST_DIRECTORY
-from src.ingest.embedder import ChromaDefaultEmbedder, EmbeddingError
+from src.ingest.embedder import EmbeddingError
+from src.ingest.gemini_embedder import GeminiEmbedder
 from src.ingest.pipeline import IngestionReport, ingest_documents_directory
 from src.ingest.tokenizer import TiktokenTokenizer, TokenizerLoadError
 from src.observability.retrieval_logger import configure_application_logging
@@ -63,7 +64,7 @@ def run_ingest_command(documents_directory: Path) -> None:
     ingestion_report = ingest_documents_directory(
         documents_directory,
         TiktokenTokenizer(),
-        ChromaDefaultEmbedder(),
+        GeminiEmbedder(),
         ChromaVectorStore(persist_directory=VECTOR_STORE_PERSIST_DIRECTORY),
     )
     print(format_ingestion_report(ingestion_report))
@@ -71,7 +72,7 @@ def run_ingest_command(documents_directory: Path) -> None:
 
 def run_query_command(questions: list[str], top_k: int) -> None:
     retriever = VectorRetriever(
-        ChromaDefaultEmbedder(), ChromaVectorStore(persist_directory=VECTOR_STORE_PERSIST_DIRECTORY), TiktokenTokenizer()
+        GeminiEmbedder(), ChromaVectorStore(persist_directory=VECTOR_STORE_PERSIST_DIRECTORY), TiktokenTokenizer()
     )
     for question in questions:
         print(format_retrieval_result(retriever.retrieve(question, top_k=top_k)))
