@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+.env.*
+logs/
+data/vector_store/
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/SOURCES.md
